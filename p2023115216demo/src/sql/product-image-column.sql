@@ -1,0 +1,2 @@
+ALTER TABLE product
+ADD COLUMN image_url VARCHAR(255) DEFAULT NULL COMMENT '商品图片路径';

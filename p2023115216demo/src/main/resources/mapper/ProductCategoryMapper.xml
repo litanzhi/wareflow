@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.p2023115216demo.mapper.ProductCategoryMapper">
+
+    <select id="selectByParentId" resultType="com.p2023115216demo.entity.ProductCategory">
+        SELECT pc.*,
+               (SELECT count(*) FROM product p WHERE p.category_id = pc.id) as product_count
+        FROM product_category pc
+        WHERE pc.parent_id = #{parentId}
+        ORDER BY pc.sort_order ASC, pc.create_time DESC
+    </select>
+
+    <select id="selectAllWithTree" resultType="com.p2023115216demo.entity.ProductCategory">
+        SELECT pc.*,
+               (SELECT count(*) FROM product p WHERE p.category_id = pc.id) as product_count,
+               (SELECT category_name FROM product_category WHERE id = pc.parent_id) as parent_name
+        FROM product_category pc
+        WHERE pc.status = 1
+        ORDER BY pc.parent_id ASC, pc.sort_order ASC, pc.create_time DESC
+    </select>
+
+    <select id="selectChildrenIds" resultType="java.lang.Integer">
+        WITH RECURSIVE category_tree AS (
+            SELECT id, parent_id
+            FROM product_category
+            WHERE id = #{id}
+            UNION ALL
+            SELECT pc.id, pc.parent_id
+            FROM product_category pc
+                     INNER JOIN category_tree ct ON pc.parent_id = ct.id
+        )
+        SELECT id FROM category_tree WHERE id != #{id}
+    </select>
+
+    <select id="selectByCode" resultType="com.p2023115216demo.entity.ProductCategory">
+        SELECT * FROM product_category
+        WHERE category_code = #{categoryCode}
+    </select>
+
+    <update id="updateStatusWithChildren">
+        UPDATE product_category
+        SET status = #{status}, update_time = NOW()
+        WHERE id IN (
+            WITH RECURSIVE category_tree AS (
+                SELECT id, parent_id
+                FROM product_category
+                WHERE id = #{id}
+                UNION ALL
+                SELECT pc.id, pc.parent_id
+                FROM product_category pc
+                         INNER JOIN category_tree ct ON pc.parent_id = ct.id
+            )
+            SELECT id FROM category_tree
+        )
+    </update>
+</mapper>

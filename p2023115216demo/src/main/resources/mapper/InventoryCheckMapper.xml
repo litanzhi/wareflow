@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.p2023115216demo.mapper.InventoryCheckMapper">
+
+    <resultMap id="InventoryCheckResultMap" type="com.p2023115216demo.entity.InventoryCheck">
+        <id property="id" column="id"/>
+        <result property="checkCode" column="check_code"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="checkType" column="check_type"/>
+        <result property="checkDate" column="check_date"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="totalItems" column="total_items"/>
+        <result property="checkedItems" column="checked_items"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="createUser" column="create_user"/>
+    </resultMap>
+
+    <select id="selectInventoryCheckPage" resultMap="InventoryCheckResultMap">
+        SELECT
+        ic.id,
+        ic.check_code,
+        ic.warehouse_id,
+        ic.warehouse_name,
+        ic.check_type,
+        ic.check_date,
+        ic.status,
+        ic.remark,
+        ic.total_items,
+        ic.checked_items,
+        ic.create_time,
+        ic.update_time,
+        ic.create_user
+        FROM inventory_check ic
+        WHERE 1=1
+        <if test="params.checkCode != null and params.checkCode != ''">
+            AND ic.check_code LIKE CONCAT('%', #{params.checkCode}, '%')
+        </if>
+        <if test="params.warehouseId != null">
+            AND ic.warehouse_id = #{params.warehouseId}
+        </if>
+        <if test="params.checkType != null">
+            AND ic.check_type = #{params.checkType}
+        </if>
+        <if test="params.status != null">
+            AND ic.status = #{params.status}
+        </if>
+        <if test="params.startDate != null and params.startDate != ''">
+            AND ic.check_date >= #{params.startDate}
+        </if>
+        <if test="params.endDate != null and params.endDate != ''">
+            AND ic.check_date &lt;= #{params.endDate}
+        </if>
+        ORDER BY ic.create_time DESC
+    </select>
+
+</mapper>
