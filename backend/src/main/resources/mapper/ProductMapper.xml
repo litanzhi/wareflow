@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wareflow.mapper.ProductMapper">
+
+    <resultMap id="ProductResultMap" type="com.wareflow.entity.Product">
+        <id property="id" column="id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="shipperId" column="shipper_id"/>
+<result property="warehouseId" column="warehouse_id"/>
+        <result property="barcode" column="barcode"/>
+        <result property="brand" column="brand"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="weight" column="weight"/>
+        <result property="safetyStock" column="safety_stock"/>
+        <result property="maxStock" column="max_stock"/>
+        <result property="minStock" column="min_stock"/>
+<result property="currentStock" column="current_stock"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="price" column="price"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+
+        <!-- 关联查询字段 -->
+        <result property="categoryName" column="category_name"/>
+        <result property="shipperName" column="shipper_name"/>
+    </resultMap>
+
+    <select id="selectProductPage" resultMap="ProductResultMap">
+        SELECT
+        p.id,
+        p.product_code,
+        p.product_name,
+        p.category_id,
+        p.shipper_id,
+        p.warehouse_id,
+        p.barcode,
+        p.brand,
+        p.spec_model,
+        p.unit,
+        p.weight,
+        p.safety_stock,
+        p.max_stock,
+        p.min_stock,
+        p.current_stock,
+        p.image_url,
+        p.price,
+        p.status,
+        p.remark,
+        p.create_time,
+        p.update_time,
+        pc.category_name,
+        s.shipper_name
+        FROM product p
+        LEFT JOIN product_category pc ON p.category_id = pc.id
+        LEFT JOIN shipper s ON p.shipper_id = s.id
+        WHERE 1=1
+        <if test="params.keyword != null and params.keyword != ''">
+            AND (p.product_code LIKE CONCAT('%', #{params.keyword}, '%')
+            OR p.product_name LIKE CONCAT('%', #{params.keyword}, '%')
+            OR p.barcode LIKE CONCAT('%', #{params.keyword}, '%')
+            OR pc.category_name LIKE CONCAT('%', #{params.keyword}, '%')
+            OR s.shipper_name LIKE CONCAT('%', #{params.keyword}, '%'))
+        </if>
+        <if test="params.categoryId != null">
+            AND p.category_id = #{params.categoryId}
+        </if>
+        <if test="params.shipperId != null">
+            AND p.shipper_id = #{params.shipperId}
+        </if>
+        <if test="params.warehouseId != null">
+            AND p.warehouse_id = #{params.warehouseId}
+        </if>
+        <if test="params.status != null">
+            AND p.status = #{params.status}
+        </if>
+        ORDER BY p.update_time DESC
+    </select>
+
+</mapper>
